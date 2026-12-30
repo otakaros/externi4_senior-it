@@ -1,0 +1,41 @@
+name: Publikovat na GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nastavit GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Doplnit veřejnou adresu
+        run: python3 configure.py --url "$PAGES_URL"
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+      - name: Připravit pouze veřejné soubory
+        run: |
+          mkdir _site
+          cp -R assets _site/
+          cp *.html robots.txt .nojekyll _site/
+          if [ -f CNAME ]; then cp CNAME _site/; fi
+          if [ -f sitemap.xml ]; then cp sitemap.xml _site/; fi
+          for d in pomoc-s-it poradna navody skoleni aplikace-na-miru cenik kontakt ochrana-udaju hlucin opava ostrava; do cp -R "$d" _site/; done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publikovat
+        id: deployment
+        uses: actions/deploy-pages@v4
