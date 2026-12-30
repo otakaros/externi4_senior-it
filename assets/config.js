@@ -1,0 +1,1 @@
+window.KLIDNE_IT_CONFIG = {"name": "Klidné IT", "url": "https://pomoc.geodrona.cz", "phone": "", "formspreeId": "mdezbrgp", "hcaptchaSiteKey": "", "operator": "", "email": "", "travelRate": "", "speedDatingUrl": "", "nutritionUrl": ""};
